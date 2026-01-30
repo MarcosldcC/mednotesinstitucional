@@ -1,96 +1,185 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
-import { Navbar } from "@/components/web/navbar"
-import { Footer } from "@/components/web/footer"
-import { PlanCard } from "@/components/web/plan-card"
-import { PlanToggle } from "@/components/web/plan-toggle"
+import { Plus, Trash2, GripVertical, Save } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { mockPlans } from "@/lib/mocks"
 
-export default function PlanosPage() {
-  const [isYearly, setIsYearly] = useState(false)
+export default function AdminPlanosPage() {
+  const [plans, setPlans] = useState(mockPlans)
+
+  const updatePlan = (id: string, updates: Partial<(typeof plans)[0]>) => {
+    setPlans(plans.map((p) => (p.id === id ? { ...p, ...updates } : p)))
+  }
+
+  const addBenefit = (planId: string) => {
+    setPlans(
+      plans.map((p) =>
+        p.id === planId ? { ...p, benefits: [...p.benefits, "Novo benefício"] } : p
+      )
+    )
+  }
+
+  const removeBenefit = (planId: string, index: number) => {
+    setPlans(
+      plans.map((p) =>
+        p.id === planId
+          ? { ...p, benefits: p.benefits.filter((_, i) => i !== index) }
+          : p
+      )
+    )
+  }
+
+  const updateBenefit = (planId: string, index: number, value: string) => {
+    setPlans(
+      plans.map((p) =>
+        p.id === planId
+          ? {
+              ...p,
+              benefits: p.benefits.map((b, i) => (i === index ? value : b)),
+            }
+          : p
+      )
+    )
+  }
+
+  const handleSave = () => {
+    // TODO: Implement backend
+    alert("Planos salvos! (Implementar backend)")
+  }
 
   return (
-    <div className="min-h-screen bg-mn-surface">
-      <Navbar />
-
-      {/* Hero */}
-      <section className="pt-24 pb-12 md:pt-32 md:pb-16 bg-mn-green-900">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-mn-surface mb-4">
-            Escolha seu Plano
-          </h1>
-          <p className="text-lg text-mn-surface/80 max-w-2xl mx-auto">
-            Encontre o plano ideal para sua jornada médica
-          </p>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-mn-text">Planos</h1>
+          <p className="text-mn-muted">Configure os planos de assinatura</p>
         </div>
-      </section>
+        <Button
+          className="bg-mn-green-900 hover:bg-mn-green-800 text-mn-surface"
+          onClick={handleSave}
+        >
+          <Save className="w-4 h-4 mr-2" />
+          Salvar Alterações
+        </Button>
+      </div>
 
-      {/* Plans Section */}
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          {/* Toggle */}
-          <div className="mb-12">
-            <PlanToggle isYearly={isYearly} onToggle={setIsYearly} />
-          </div>
-
-          {/* Plans Grid */}
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {mockPlans.map((plan) => (
-              <PlanCard
-                key={plan.id}
-                name={plan.name}
-                priceMonthly={plan.priceMonthly}
-                priceYearly={plan.priceYearly}
-                benefits={plan.benefits}
-                highlighted={plan.highlighted}
-                isYearly={isYearly}
-                isInstitutional={plan.isInstitutional}
-              />
-            ))}
-          </div>
-
-          {/* Free Plan Link */}
-          <div className="text-center mt-8">
-            <Link
-              href="/"
-              className="text-sm text-mn-muted hover:text-mn-text transition-colors"
-            >
-              Continuar com o plano gratuito →
-            </Link>
-          </div>
-
-          {/* FAQ */}
-          <div className="mt-16 max-w-2xl mx-auto">
-            <h2 className="text-2xl font-semibold text-mn-text mb-8 text-center">
-              Perguntas Frequentes
-            </h2>
-            <div className="space-y-4">
-              <div className="bg-mn-surface border border-mn-border rounded-xl p-4">
-                <h3 className="font-semibold text-mn-text mb-2">Posso trocar de plano?</h3>
-                <p className="text-sm text-mn-muted">
-                  Sim! Você pode fazer upgrade ou downgrade a qualquer momento. O valor será calculado proporcionalmente.
-                </p>
+      <div className="grid lg:grid-cols-2 gap-6">
+        {plans.map((plan) => (
+          <Card key={plan.id} className="bg-mn-surface border-mn-border">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle>{plan.name}</CardTitle>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-mn-muted">Ativo</span>
+                  <Switch
+                    checked={plan.active}
+                    onCheckedChange={(checked) =>
+                      updatePlan(plan.id, { active: checked })
+                    }
+                  />
+                </div>
               </div>
-              <div className="bg-mn-surface border border-mn-border rounded-xl p-4">
-                <h3 className="font-semibold text-mn-text mb-2">Como funciona o plano institucional?</h3>
-                <p className="text-sm text-mn-muted">
-                  O plano institucional é personalizado para sua equipe ou instituição. Entre em contato para uma proposta.
-                </p>
-              </div>
-              <div className="bg-mn-surface border border-mn-border rounded-xl p-4">
-                <h3 className="font-semibold text-mn-text mb-2">Tem garantia?</h3>
-                <p className="text-sm text-mn-muted">
-                  Oferecemos 7 dias de garantia incondicional em todos os planos pagos.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {!plan.isInstitutional && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-mn-text mb-1.5">
+                      Preço Mensal (R$)
+                    </label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={plan.priceMonthly}
+                      onChange={(e) =>
+                        updatePlan(plan.id, {
+                          priceMonthly: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className="bg-mn-surface-alt border-mn-border-light"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-mn-text mb-1.5">
+                      Preço Anual (R$)
+                    </label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={plan.priceYearly}
+                      onChange={(e) =>
+                        updatePlan(plan.id, {
+                          priceYearly: parseFloat(e.target.value) || 0,
+                        })
+                      }
+                      className="bg-mn-surface-alt border-mn-border-light"
+                    />
+                  </div>
+                </div>
+              )}
 
-      <Footer />
+              {plan.isInstitutional && (
+                <div className="p-4 bg-mn-surface-alt rounded-lg text-center">
+                  <p className="text-sm text-mn-muted">
+                    Preço personalizado - Consulta comercial
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium text-mn-text">
+                    Benefícios
+                  </label>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => addBenefit(plan.id)}
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    Adicionar
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  {plan.benefits.map((benefit, index) => (
+                    <div key={index} className="flex items-center gap-2">
+                      <GripVertical className="w-4 h-4 text-mn-muted cursor-grab" />
+                      <Input
+                        value={benefit}
+                        onChange={(e) =>
+                          updateBenefit(plan.id, index, e.target.value)
+                        }
+                        className="flex-1 bg-mn-surface-alt border-mn-border-light"
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeBenefit(plan.id, index)}
+                      >
+                        <Trash2 className="w-4 h-4 text-red-500" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-mn-border-light">
+                <span className="text-sm text-mn-muted">Destacar plano</span>
+                <Switch
+                  checked={plan.highlighted}
+                  onCheckedChange={(checked) =>
+                    updatePlan(plan.id, { highlighted: checked })
+                  }
+                />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   )
 }

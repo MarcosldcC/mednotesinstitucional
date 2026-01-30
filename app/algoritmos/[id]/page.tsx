@@ -86,7 +86,7 @@ export default function AlgoritmoDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/admin/algoritmos">
+          <Link href="/algoritmos">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="w-5 h-5" />
             </Button>

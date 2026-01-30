@@ -185,7 +185,7 @@ export const mockDashboardMetrics = {
 
 export const mockPillars = [
   {
-    title: 'Biblioteca de Casos Clínicos Interativos',
+    title: 'Casos Clínicos',
     description: 'Aprenda com casos reais e teste seus conhecimentos em cenários clínicos simulados.',
     icon: 'book'
   },

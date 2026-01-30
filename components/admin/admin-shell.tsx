@@ -1,20 +1,25 @@
 "use client"
 
-import React from "react"
-import { usePathname } from "next/navigation"
+import React, { useEffect } from "react"
+import { usePathname, useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin/sidebar"
 import { AdminTopbar } from "@/components/admin/topbar"
 import { AuthProvider, useAuth } from "@/lib/auth-context"
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const { isAuthenticated, isLoading } = useAuth()
 
-  // Páginas que não precisam de autenticação
-  const publicPages = ["/admin/login"]
+  const publicPages = ["/login"]
   const isPublicPage = publicPages.includes(pathname)
 
-  // Se está carregando, mostra loading
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated && !isPublicPage) {
+      router.replace("/login")
+    }
+  }, [isLoading, isAuthenticated, isPublicPage, router])
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-mn-surface-alt flex items-center justify-center">
@@ -23,14 +28,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     )
   }
 
-  // Se é página pública (login), renderiza sem sidebar/topbar
   if (isPublicPage) {
     return <>{children}</>
   }
 
-  // Se não está autenticado e não é página pública, redireciona para login
   if (!isAuthenticated) {
-    // Renderiza apenas o children que vai fazer o redirect
     return (
       <div className="min-h-screen bg-mn-surface-alt flex items-center justify-center">
         <div className="text-center">
@@ -41,7 +43,6 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     )
   }
 
-  // Layout completo do admin para usuários autenticados
   return (
     <div className="min-h-screen bg-mn-surface-alt">
       <AdminSidebar />
@@ -53,11 +54,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <AdminLayoutContent>{children}</AdminLayoutContent>

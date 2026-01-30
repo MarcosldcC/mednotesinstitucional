@@ -17,6 +17,10 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
+  Coins,
+  Activity,
+  Terminal,
+  FileSearch,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 // Mock data para logs de auditoria
 const auditLogs = [
@@ -149,6 +154,32 @@ const typeConfig = {
   error: { icon: AlertTriangle, color: "text-red-600" },
 }
 
+// Mock: movimentação de tokens e requisições
+const tokenMovements = [
+  { id: "1", date: "2025-01-30", user: "joao@email.com", type: "consumo", tokens: 1250, endpoint: "completions" },
+  { id: "2", date: "2025-01-30", user: "maria@email.com", type: "consumo", tokens: 890, endpoint: "embeddings" },
+  { id: "3", date: "2025-01-30", user: "admin@mednotes.com", type: "consumo", tokens: 2100, endpoint: "completions" },
+  { id: "4", date: "2025-01-29", user: "sistema", type: "crédito", tokens: 10000, endpoint: "-" },
+  { id: "5", date: "2025-01-29", user: "editor@mednotes.com", type: "consumo", tokens: 450, endpoint: "embeddings" },
+]
+const requestStats = [
+  { endpoint: "POST /api/completions", count: 1240, avgLatency: 320 },
+  { endpoint: "GET /api/simulacoes", count: 890, avgLatency: 45 },
+  { endpoint: "POST /api/auth/login", count: 156, avgLatency: 120 },
+  { endpoint: "GET /api/planos", count: 2340, avgLatency: 28 },
+  { endpoint: "POST /api/embeddings", count: 520, avgLatency: 180 },
+]
+
+// Mock: logs gerais do app
+const appLogs = [
+  { id: "1", level: "info", message: "Servidor iniciado na porta 3000", timestamp: "2025-01-30T15:30:00", source: "server" },
+  { id: "2", level: "warn", message: "Rate limit próximo do limite para IP 192.168.1.50", timestamp: "2025-01-30T15:28:00", source: "api" },
+  { id: "3", level: "error", message: "Falha ao conectar ao banco de dados - retry em 5s", timestamp: "2025-01-30T15:25:00", source: "db" },
+  { id: "4", level: "info", message: "Cache invalidado para /api/planos", timestamp: "2025-01-30T15:20:00", source: "cache" },
+  { id: "5", level: "info", message: "Backup agendado executado com sucesso", timestamp: "2025-01-30T15:00:00", source: "cron" },
+  { id: "6", level: "debug", message: "Request GET /api/usuarios - 200 OK", timestamp: "2025-01-30T14:55:00", source: "api" },
+]
+
 export default function AuditoriaPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [resourceFilter, setResourceFilter] = useState("all")
@@ -181,20 +212,39 @@ export default function AuditoriaPage() {
     }
   }
 
+  const totalTokensConsumed = tokenMovements.filter((t) => t.type === "consumo").reduce((s, t) => s + t.tokens, 0)
+  const totalRequests = requestStats.reduce((s, r) => s + r.count, 0)
+
   return (
-    <div className="space-y-6">
+    <Tabs defaultValue="auditoria" className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-mn-text">Logs de Auditoria</h1>
-          <p className="text-mn-muted">Monitore todas as ações realizadas no sistema</p>
+          <h1 className="text-2xl font-bold text-mn-text">Auditoria e Logs</h1>
+          <p className="text-mn-muted">Auditoria, tokens, requisições e logs do app</p>
         </div>
         <Button variant="outline" className="border-mn-border bg-transparent">
           <Download className="w-4 h-4 mr-2" />
-          Exportar Logs
+          Exportar
         </Button>
       </div>
 
+      <TabsList className="bg-mn-surface border border-mn-border-light p-1 h-auto flex flex-wrap gap-1">
+        <TabsTrigger value="auditoria" className="data-[state=active]:bg-mn-green-900 data-[state=active]:text-mn-surface">
+          <FileSearch className="w-4 h-4 mr-2" />
+          Auditoria
+        </TabsTrigger>
+        <TabsTrigger value="tokens" className="data-[state=active]:bg-mn-green-900 data-[state=active]:text-mn-surface">
+          <Coins className="w-4 h-4 mr-2" />
+          Tokens e Requisições
+        </TabsTrigger>
+        <TabsTrigger value="logs" className="data-[state=active]:bg-mn-green-900 data-[state=active]:text-mn-surface">
+          <Terminal className="w-4 h-4 mr-2" />
+          Logs do App
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="auditoria" className="space-y-6 mt-6">
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="bg-mn-surface border-mn-border-light">
@@ -410,6 +460,172 @@ export default function AuditoriaPage() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </TabsContent>
+
+      {/* Tokens e Requisições */}
+      <TabsContent value="tokens" className="space-y-6 mt-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card className="bg-mn-surface border-mn-border-light">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-mn-green-900/10">
+                  <Coins className="w-5 h-5 text-mn-green-900" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-mn-text">{totalTokensConsumed.toLocaleString("pt-BR")}</p>
+                  <p className="text-sm text-mn-muted">Tokens consumidos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-mn-surface border-mn-border-light">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-blue-100">
+                  <Activity className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-mn-text">{totalRequests.toLocaleString("pt-BR")}</p>
+                  <p className="text-sm text-mn-muted">Requisições (total)</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-mn-surface border-mn-border-light">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-purple-100">
+                  <Activity className="w-5 h-5 text-purple-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-mn-text">{requestStats.length}</p>
+                  <p className="text-sm text-mn-muted">Endpoints ativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-mn-surface border-mn-border-light">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-yellow-100">
+                  <Clock className="w-5 h-5 text-yellow-600" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-mn-text">
+                    {Math.round(requestStats.reduce((s, r) => s + r.avgLatency, 0) / requestStats.length)} ms
+                  </p>
+                  <p className="text-sm text-mn-muted">Latência média</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="bg-mn-surface border-mn-border-light">
+          <CardHeader>
+            <CardTitle className="text-lg">Movimentação de Tokens</CardTitle>
+            <p className="text-sm text-mn-muted">Consumo e créditos por usuário e endpoint</p>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-lg border border-mn-border-light overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-mn-surface-alt border-b border-mn-border-light">
+                  <tr>
+                    <th className="text-left p-3 font-medium text-mn-text">Data</th>
+                    <th className="text-left p-3 font-medium text-mn-text">Usuário</th>
+                    <th className="text-left p-3 font-medium text-mn-text">Tipo</th>
+                    <th className="text-right p-3 font-medium text-mn-text">Tokens</th>
+                    <th className="text-left p-3 font-medium text-mn-text">Endpoint</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tokenMovements.map((t) => (
+                    <tr key={t.id} className="border-b border-mn-border-light last:border-0 hover:bg-mn-surface-alt">
+                      <td className="p-3 text-mn-text">{t.date}</td>
+                      <td className="p-3 text-mn-text">{t.user}</td>
+                      <td className="p-3">
+                        <span className={t.type === "consumo" ? "text-amber-600" : "text-green-600"}>
+                          {t.type === "consumo" ? "Consumo" : "Crédito"}
+                        </span>
+                      </td>
+                      <td className="p-3 text-right font-medium text-mn-text">{t.tokens.toLocaleString("pt-BR")}</td>
+                      <td className="p-3 text-mn-muted">{t.endpoint}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-mn-surface border-mn-border-light">
+          <CardHeader>
+            <CardTitle className="text-lg">Requisições por Endpoint</CardTitle>
+            <p className="text-sm text-mn-muted">Volume e latência média</p>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-lg border border-mn-border-light overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-mn-surface-alt border-b border-mn-border-light">
+                  <tr>
+                    <th className="text-left p-3 font-medium text-mn-text">Endpoint</th>
+                    <th className="text-right p-3 font-medium text-mn-text">Requisições</th>
+                    <th className="text-right p-3 font-medium text-mn-text">Latência média (ms)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {requestStats.map((r, i) => (
+                    <tr key={i} className="border-b border-mn-border-light last:border-0 hover:bg-mn-surface-alt">
+                      <td className="p-3 text-mn-text font-mono text-xs">{r.endpoint}</td>
+                      <td className="p-3 text-right text-mn-text">{r.count.toLocaleString("pt-BR")}</td>
+                      <td className="p-3 text-right text-mn-muted">{r.avgLatency}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      {/* Logs do App */}
+      <TabsContent value="logs" className="space-y-6 mt-6">
+        <Card className="bg-mn-surface border-mn-border-light">
+          <CardHeader>
+            <CardTitle className="text-lg">Logs do aplicativo</CardTitle>
+            <p className="text-sm text-mn-muted">Eventos, erros e mensagens do servidor</p>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {appLogs.map((log) => {
+                const levelColors: Record<string, string> = {
+                  info: "bg-blue-100 text-blue-700",
+                  warn: "bg-yellow-100 text-yellow-700",
+                  error: "bg-red-100 text-red-700",
+                  debug: "bg-gray-100 text-gray-700",
+                }
+                const { date, time } = formatTimestamp(log.timestamp)
+                return (
+                  <div
+                    key={log.id}
+                    className="flex items-start gap-4 p-4 rounded-lg border border-mn-border-light hover:bg-mn-surface-alt transition-colors"
+                  >
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium shrink-0 ${levelColors[log.level] ?? "bg-gray-100 text-gray-700"}`}>
+                      {log.level.toUpperCase()}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-mn-text">{log.message}</p>
+                      <p className="text-xs text-mn-muted mt-1">
+                        {date} {time} · {log.source}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
   )
 }

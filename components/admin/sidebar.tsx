@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
   Users,
@@ -9,6 +9,7 @@ import {
   Brain,
   ShoppingBag,
   CreditCard,
+  DollarSign,
   Bell,
   HeadphonesIcon,
   BookOpen,
@@ -17,38 +18,63 @@ import {
   LogOut,
   Menu,
   X,
+  Globe,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
+import { useAuth } from "@/lib/auth-context"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 
 const navItems = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/usuarios", label: "Usuários", icon: Users },
-  { href: "/admin/algoritmos", label: "Algoritmos", icon: FileText },
-  { href: "/admin/simulacoes", label: "Simulações", icon: Brain },
-  { href: "/admin/marketplace", label: "Marketplace", icon: ShoppingBag },
-  { href: "/admin/planos", label: "Planos", icon: CreditCard },
-  { href: "/admin/notificacoes", label: "Notificações", icon: Bell },
-  { href: "/admin/suporte", label: "Suporte", icon: HeadphonesIcon },
-  { href: "/admin/conteudo", label: "Conteúdo", icon: BookOpen },
-  { href: "/admin/auditoria", label: "Auditoria", icon: FileSearch },
-  { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/usuarios", label: "Usuários", icon: Users },
+  { href: "/algoritmos", label: "Algoritmos", icon: FileText },
+  { href: "/simulacoes", label: "Simulações", icon: Brain },
+  { href: "/marketplace", label: "Marketplace", icon: ShoppingBag },
+  { href: "/planos", label: "Planos", icon: CreditCard },
+  { href: "/financeiro", label: "Financeiro", icon: DollarSign },
+  { href: "/notificacoes", label: "Notificações", icon: Bell },
+  { href: "/suporte", label: "Suporte", icon: HeadphonesIcon },
+  { href: "/conteudo", label: "Conteúdo", icon: BookOpen },
+  { href: "/marketing", label: "Site de Marketing", icon: Globe },
+  { href: "/auditoria", label: "Auditoria", icon: FileSearch },
+  { href: "/configuracoes", label: "Configurações", icon: Settings },
 ]
 
 export function AdminSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { logout } = useAuth()
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false)
+
+  const handleLogout = () => {
+    logout()
+    router.push("/login")
+  }
 
   return (
     <>
-      {/* Mobile Menu Button */}
+      {/* Mobile Menu Button - fora do sidebar (só quando fechado) */}
       <button
         type="button"
-        className="lg:hidden fixed top-4 left-4 z-50 p-2 bg-mn-green-900 text-mn-surface rounded-lg"
-        onClick={() => setIsMobileOpen(!isMobileOpen)}
-        aria-label={isMobileOpen ? "Fechar menu" : "Abrir menu"}
+        className={cn(
+          "lg:hidden fixed top-4 left-4 z-50 p-2 bg-mn-green-900 text-mn-surface rounded-lg transition-opacity",
+          isMobileOpen ? "opacity-0 pointer-events-none" : "opacity-100"
+        )}
+        onClick={() => setIsMobileOpen(true)}
+        aria-label="Abrir menu"
       >
-        {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
+        <Menu size={24} />
       </button>
 
       {/* Overlay */}
@@ -67,19 +93,23 @@ export function AdminSidebar() {
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="p-6 border-b border-mn-surface/10">
-            <Link href="/admin/dashboard" className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-mn-surface flex items-center justify-center">
-                <span className="text-mn-green-900 font-bold text-sm">M</span>
-              </div>
-              <span className="text-mn-surface font-semibold text-lg">mednotes</span>
+          {/* Logo + botão fechar (mobile) */}
+          <div className="flex items-center justify-between p-6 border-b border-mn-surface/10">
+            <Link href="/dashboard" className="flex items-center gap-2" onClick={() => setIsMobileOpen(false)}>
+              <img src="/images/mednoteslogo.svg" alt="MedNotes" className="h-8 w-auto" />
             </Link>
-            <p className="text-mn-surface/50 text-xs mt-1">Painel Administrativo</p>
+            <button
+              type="button"
+              className="lg:hidden p-2 -mr-2 text-mn-surface hover:bg-mn-green-800 rounded-lg"
+              onClick={() => setIsMobileOpen(false)}
+              aria-label="Fechar menu"
+            >
+              <X size={24} />
+            </button>
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden sidebar-nav-scroll">
             {navItems.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
               return (
@@ -103,16 +133,35 @@ export function AdminSidebar() {
 
           {/* Footer */}
           <div className="p-4 border-t border-mn-surface/10">
-            <Link
-              href="/"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-mn-surface/70 hover:bg-mn-green-800 hover:text-mn-surface transition-all"
+            <button
+              type="button"
+              onClick={() => setShowLogoutDialog(true)}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-mn-surface/70 hover:bg-mn-green-800 hover:text-mn-surface transition-all w-full"
             >
               <LogOut className="w-5 h-5" />
               Sair
-            </Link>
+            </button>
           </div>
         </div>
       </aside>
+
+      {/* Logout Confirmation Dialog */}
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Deseja sair do sistema?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Você será desconectado e redirecionado para a tela de login.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleLogout} className="bg-mn-green-900 hover:bg-mn-green-800">
+              Sair
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }

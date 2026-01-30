@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/lib/auth-context"
 
-export default function AdminLoginPage() {
+export default function LoginPage() {
   const router = useRouter()
   const { login, isAuthenticated } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
   // Redireciona se já estiver autenticado
   useEffect(() => {
     if (isAuthenticated) {
-      router.push("/admin/dashboard")
+      router.push("/dashboard")
     }
   }, [isAuthenticated, router])
 
@@ -34,7 +34,7 @@ export default function AdminLoginPage() {
 
     try {
       await login(form.email, form.password)
-      router.push("/admin/dashboard")
+      router.push("/dashboard")
     } catch {
       setError("Email ou senha inválidos")
     } finally {
@@ -54,11 +54,7 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-mn-surface flex items-center justify-center mx-auto mb-4">
-            <span className="text-mn-green-900 font-bold text-2xl">M</span>
-          </div>
-          <h1 className="text-2xl font-bold text-mn-surface">mednotes</h1>
-          <p className="text-mn-surface/60 text-sm mt-1">Painel Administrativo</p>
+          <img src="/images/mednoteslogo.svg" alt="MedNotes" className="h-14 w-auto mx-auto mb-4" />
         </div>
 
         {/* Login Card */}

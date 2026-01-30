@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Search, Plus, MoreVertical, Eye, Trash2 } from "lucide-react"
+import { Search, Plus, MoreVertical, Edit, Trash2, Eye } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -27,34 +27,34 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { mockSimulations } from "@/lib/mocks"
+import { mockAlgorithms } from "@/lib/mocks"
 
-const categories = ["Cardiologia", "Pediatria", "Obstetrícia", "Geriatria", "Emergência"]
+const categories = ["Cardiologia", "Emergência", "Endocrinologia", "Neurologia", "Pneumologia"]
 
-export default function SimulacoesPage() {
+export default function AlgoritmosPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("all")
-  const [difficultyFilter, setDifficultyFilter] = useState("all")
+  const [statusFilter, setStatusFilter] = useState("all")
 
-  const filteredSimulations = mockSimulations.filter((sim) => {
+  const filteredAlgorithms = mockAlgorithms.filter((algo) => {
     const matchesSearch =
-      sim.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      sim.description.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesCategory = categoryFilter === "all" || sim.category === categoryFilter
-    const matchesDifficulty = difficultyFilter === "all" || sim.difficulty === difficultyFilter
-    return matchesSearch && matchesCategory && matchesDifficulty
+      algo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      algo.subtitle.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesCategory = categoryFilter === "all" || algo.category === categoryFilter
+    const matchesStatus = statusFilter === "all" || algo.status === statusFilter
+    return matchesSearch && matchesCategory && matchesStatus
   })
 
-  const getDifficultyBadge = (difficulty: string) => {
-    switch (difficulty) {
-      case "beginner":
-        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Iniciante</Badge>
-      case "intermediate":
-        return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">Intermediário</Badge>
-      case "advanced":
-        return <Badge className="bg-red-100 text-red-800 hover:bg-red-100">Avançado</Badge>
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "published":
+        return <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Publicado</Badge>
+      case "draft":
+        return <Badge variant="outline">Rascunho</Badge>
+      case "review":
+        return <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100">Em Revisão</Badge>
       default:
-        return <Badge variant="secondary">{difficulty}</Badge>
+        return <Badge variant="secondary">{status}</Badge>
     }
   }
 
@@ -62,13 +62,13 @@ export default function SimulacoesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-mn-text">Simulações</h1>
-          <p className="text-mn-muted">Gerencie os casos clínicos simulados</p>
+          <h1 className="text-2xl font-bold text-mn-text">Algoritmos</h1>
+          <p className="text-mn-muted">Gerencie os algoritmos clínicos</p>
         </div>
-        <Link href="/admin/simulacoes/novo">
+        <Link href="/algoritmos/novo">
           <Button className="bg-mn-green-900 hover:bg-mn-green-800 text-mn-surface">
             <Plus className="w-4 h-4 mr-2" />
-            Nova Simulação
+            Novo Algoritmo
           </Button>
         </Link>
       </div>
@@ -78,7 +78,7 @@ export default function SimulacoesPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mn-muted" />
           <Input
-            placeholder="Buscar simulação..."
+            placeholder="Buscar algoritmo..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-mn-surface border-mn-border"
@@ -97,15 +97,15 @@ export default function SimulacoesPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-          <SelectTrigger className="w-full sm:w-44 bg-mn-surface border-mn-border">
-            <SelectValue placeholder="Dificuldade" />
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-40 bg-mn-surface border-mn-border">
+            <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Todas</SelectItem>
-            <SelectItem value="beginner">Iniciante</SelectItem>
-            <SelectItem value="intermediate">Intermediário</SelectItem>
-            <SelectItem value="advanced">Avançado</SelectItem>
+            <SelectItem value="all">Todos</SelectItem>
+            <SelectItem value="published">Publicado</SelectItem>
+            <SelectItem value="draft">Rascunho</SelectItem>
+            <SelectItem value="review">Em Revisão</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -115,27 +115,27 @@ export default function SimulacoesPage() {
         <Table>
           <TableHeader>
             <TableRow className="border-mn-border-light">
-              <TableHead>Caso</TableHead>
+              <TableHead>Algoritmo</TableHead>
               <TableHead>Categoria</TableHead>
-              <TableHead>Dificuldade</TableHead>
-              <TableHead>Steps</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Atualizado</TableHead>
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredSimulations.map((sim) => (
-              <TableRow key={sim.id} className="border-mn-border-light">
+            {filteredAlgorithms.map((algo) => (
+              <TableRow key={algo.id} className="border-mn-border-light">
                 <TableCell>
                   <div>
-                    <p className="font-medium text-mn-text">{sim.title}</p>
-                    <p className="text-sm text-mn-muted">{sim.description}</p>
+                    <p className="font-medium text-mn-text">{algo.title}</p>
+                    <p className="text-sm text-mn-muted">{algo.subtitle}</p>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{sim.category}</Badge>
+                  <Badge variant="outline">{algo.category}</Badge>
                 </TableCell>
-                <TableCell>{getDifficultyBadge(sim.difficulty)}</TableCell>
-                <TableCell className="text-mn-muted">{sim.stepsCount} passos</TableCell>
+                <TableCell>{getStatusBadge(algo.status)}</TableCell>
+                <TableCell className="text-mn-muted">{algo.updatedAt}</TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -145,7 +145,7 @@ export default function SimulacoesPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem asChild>
-                        <Link href={`/admin/simulacoes/${sim.id}`}>
+                        <Link href={`/algoritmos/${algo.id}`}>
                           <Eye className="w-4 h-4 mr-2" />
                           Ver / Editar
                         </Link>

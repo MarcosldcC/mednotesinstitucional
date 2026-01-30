@@ -1,37 +1,23 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Bell, Search, ChevronDown } from "lucide-react"
+import { Bell, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useAuth } from "@/lib/auth-context"
 
 export function AdminTopbar() {
-  const router = useRouter()
-  const { user, logout } = useAuth()
   const [searchQuery, setSearchQuery] = useState("")
 
-  const handleLogout = () => {
-    logout()
-    router.push("/admin/login")
-  }
-
-  const userInitial = user?.name?.charAt(0).toUpperCase() || "A"
-  const userName = user?.name || "Admin"
-  const userRole = user?.role === "admin" ? "Administrador" : user?.role === "editor" ? "Editor" : "Visualizador"
-
   return (
-    <header className="sticky top-0 z-30 h-16 bg-mn-surface border-b border-mn-border-light flex items-center px-4 lg:px-6">
-      {/* Search */}
-      <div className="flex-1 max-w-md ml-12 lg:ml-0">
-        <div className="relative">
+    <header className="sticky top-0 z-30 h-16 bg-mn-surface border-b border-mn-border-light flex items-center justify-center px-4 lg:px-6">
+      <div className="flex items-center gap-3 w-full max-w-md">
+        {/* Search */}
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mn-muted" />
           <Input
             placeholder="Buscar..."
@@ -40,9 +26,7 @@ export function AdminTopbar() {
             className="pl-10 bg-mn-surface-alt border-mn-border-light"
           />
         </div>
-      </div>
 
-      <div className="flex items-center gap-4 ml-4">
         {/* Notifications */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -79,33 +63,6 @@ export function AdminTopbar() {
                 </div>
               </DropdownMenuItem>
             </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* User Menu */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="flex items-center gap-2 p-2 rounded-lg hover:bg-mn-surface-alt transition-colors"
-            >
-              <div className="w-8 h-8 rounded-full bg-mn-green-900 flex items-center justify-center">
-                <span className="text-mn-surface text-sm font-semibold">{userInitial}</span>
-              </div>
-              <div className="hidden md:block text-left">
-                <p className="text-sm font-medium text-mn-text">{userName}</p>
-                <p className="text-xs text-mn-muted">{userRole}</p>
-              </div>
-              <ChevronDown className="w-4 h-4 text-mn-muted hidden md:block" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuItem className="cursor-pointer">Meu Perfil</DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer">Configurações</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer text-red-600" onClick={handleLogout}>
-              Sair
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
