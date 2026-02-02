@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, Trash2, GripVertical, Save } from "lucide-react"
+import { Plus, Trash2, GripVertical, Save, Users, Crown, Building2, UserCheck } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { mockPlans } from "@/lib/mocks"
+import { mockPlans, mockUsers } from "@/lib/mocks"
 
 export default function AdminPlanosPage() {
   const [plans, setPlans] = useState(mockPlans)
@@ -52,7 +52,7 @@ export default function AdminPlanosPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-mn-text">Planos</h1>
@@ -67,9 +67,71 @@ export default function AdminPlanosPage() {
         </Button>
       </div>
 
+      {/* KPIs - Usuários por Plano */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="bg-mn-surface border-mn-border-light transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-mn-green-900/10">
+                <Users className="w-5 h-5 text-mn-green-900" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-mn-text">{mockUsers.length}</p>
+                <p className="text-sm text-mn-muted">Total Usuários</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-mn-surface border-mn-border-light transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-gray-100">
+                <UserCheck className="w-5 h-5 text-gray-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-mn-text">
+                  {mockUsers.filter((u) => u.plan === "free").length}
+                </p>
+                <p className="text-sm text-mn-muted">Free</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-mn-surface border-mn-border-light transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-yellow-100">
+                <Crown className="w-5 h-5 text-yellow-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-mn-text">
+                  {mockUsers.filter((u) => u.plan === "premium").length}
+                </p>
+                <p className="text-sm text-mn-muted">Premium</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-mn-surface border-mn-border-light transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-blue-100">
+                <Building2 className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-mn-text">
+                  {mockUsers.filter((u) => u.plan === "institucional").length}
+                </p>
+                <p className="text-sm text-mn-muted">Institucional</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       <div className="grid lg:grid-cols-2 gap-6">
         {plans.map((plan) => (
-          <Card key={plan.id} className="bg-mn-surface border-mn-border">
+          <Card key={plan.id} className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle>{plan.name}</CardTitle>
@@ -167,15 +229,6 @@ export default function AdminPlanosPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-mn-border-light">
-                <span className="text-sm text-mn-muted">Destacar plano</span>
-                <Switch
-                  checked={plan.highlighted}
-                  onCheckedChange={(checked) =>
-                    updatePlan(plan.id, { highlighted: checked })
-                  }
-                />
-              </div>
             </CardContent>
           </Card>
         ))}

@@ -28,10 +28,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { mockSimulations } from "@/lib/mocks"
-
-const categories = ["Cardiologia", "Pediatria", "Obstetrícia", "Geriatria", "Emergência"]
+import { useStudyCategories } from "@/lib/categories"
 
 export default function SimulacoesPage() {
+  const { categories } = useStudyCategories()
   const [searchQuery, setSearchQuery] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [difficultyFilter, setDifficultyFilter] = useState("all")
@@ -59,7 +59,7 @@ export default function SimulacoesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-mn-text">Simulações</h1>
@@ -111,7 +111,7 @@ export default function SimulacoesPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-mn-surface border border-mn-border rounded-xl overflow-hidden">
+      <div className="bg-mn-surface border border-mn-border rounded-xl overflow-hidden transition-all duration-200 hover:shadow-md">
         <Table>
           <TableHeader>
             <TableRow className="border-mn-border-light">
@@ -124,7 +124,7 @@ export default function SimulacoesPage() {
           </TableHeader>
           <TableBody>
             {filteredSimulations.map((sim) => (
-              <TableRow key={sim.id} className="border-mn-border-light">
+              <TableRow key={sim.id} className="border-mn-border-light transition-colors duration-150 hover:bg-mn-surface-alt/50">
                 <TableCell>
                   <div>
                     <p className="font-medium text-mn-text">{sim.title}</p>

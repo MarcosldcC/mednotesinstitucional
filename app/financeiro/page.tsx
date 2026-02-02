@@ -21,6 +21,10 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { mockFinancialEvolution } from "@/lib/mocks"
+import { exportToCSV } from "@/lib/export-utils"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from "recharts"
 import {
   Select,
   SelectContent,
@@ -193,8 +197,16 @@ export default function AdminFinanceiroPage() {
   }
 
   const handleExportar = () => {
-    // TODO: Integrar com API para gerar relatório (PDF/CSV)
-    alert("Exportar relatório (integrar com backend para PDF/CSV)")
+    const data = transacoesFiltradas.map((t) => ({
+      id: t.id,
+      descricao: t.descricao,
+      valor: t.valor,
+      tipo: t.tipo === "entrada" ? "Entrada" : "Saída",
+      data: t.data,
+      recorrente: t.recorrente ? "Sim" : "Não",
+      frequencia: t.frequencia ?? "-",
+    }))
+    exportToCSV(data, `financeiro-transacoes-${new Date().toISOString().slice(0, 10)}.csv`)
   }
 
   const transacoesFiltradas = transacoes.filter((t) => {
@@ -216,7 +228,7 @@ export default function AdminFinanceiroPage() {
   })
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-mn-text">Financeiro</h1>
@@ -249,7 +261,7 @@ export default function AdminFinanceiroPage() {
       {/* Métricas principais */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {financialMetrics.map((metric, index) => (
-          <Card key={index} className="bg-mn-surface border-mn-border">
+          <Card key={index} className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-mn-muted">
                 {metric.title}
@@ -280,7 +292,7 @@ export default function AdminFinanceiroPage() {
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Receita por fonte */}
-        <Card className="bg-mn-surface border-mn-border">
+        <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
           <CardHeader>
             <CardTitle className="text-lg">Receita por Fonte</CardTitle>
             <p className="text-sm text-mn-muted">Distribuição da receita no mês atual</p>
@@ -305,28 +317,37 @@ export default function AdminFinanceiroPage() {
           </CardContent>
         </Card>
 
-        {/* Resumo mensal / Gráfico placeholder */}
-        <Card className="bg-mn-surface border-mn-border">
+        {/* Evolução Financeira */}
+        <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
           <CardHeader>
             <CardTitle className="text-lg">Evolução Financeira</CardTitle>
-            <p className="text-sm text-mn-muted">Últimos 6 meses</p>
+            <p className="text-sm text-mn-muted">Últimos meses (R$ mil)</p>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center bg-mn-surface-alt rounded-lg">
-              <div className="text-center">
-                <div className="w-16 h-16 rounded-full bg-mn-green-900/10 flex items-center justify-center mx-auto mb-4">
-                  <Wallet className="w-8 h-8 text-mn-green-900" />
-                </div>
-                <p className="text-mn-muted text-sm">Gráfico de evolução (lucro x receita x despesas)</p>
-                <p className="text-mn-muted text-xs mt-1">(Integrar com dados reais)</p>
-              </div>
-            </div>
+            <ChartContainer
+              config={{
+                lucro: { label: "Lucro", color: "var(--mn-green-900)" },
+                receita: { label: "Receita", color: "#16a34a" },
+                despesas: { label: "Despesas", color: "#dc2626" },
+              }}
+              className="h-64 w-full"
+            >
+              <LineChart data={mockFinancialEvolution} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-mn-border-light" />
+                <XAxis dataKey="month" tick={{ fill: "var(--mn-muted)", fontSize: 12 }} />
+                <YAxis tick={{ fill: "var(--mn-muted)", fontSize: 12 }} tickFormatter={(v) => `R$ ${v}`} />
+                <ChartTooltip content={<ChartTooltipContent formatter={(v) => `R$ ${Number(v).toFixed(1)} mil`} />} />
+                <Line type="monotone" dataKey="lucro" stroke="var(--mn-green-900)" strokeWidth={2} dot={{ fill: "var(--mn-green-900)" }} name="lucro" />
+                <Line type="monotone" dataKey="receita" stroke="#16a34a" strokeWidth={2} dot={{ fill: "#16a34a" }} name="receita" />
+                <Line type="monotone" dataKey="despesas" stroke="#dc2626" strokeWidth={2} dot={{ fill: "#dc2626" }} name="despesas" />
+              </LineChart>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>
 
       {/* Resumo rápido */}
-      <Card className="bg-mn-surface border-mn-border">
+      <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md">
         <CardHeader>
           <CardTitle className="text-lg">Resumo do Período</CardTitle>
           <p className="text-sm text-mn-muted">Comparativo com mês anterior</p>
@@ -365,7 +386,7 @@ export default function AdminFinanceiroPage() {
       </Card>
 
       {/* Últimas transações */}
-      <Card className="bg-mn-surface border-mn-border">
+      <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
@@ -394,7 +415,7 @@ export default function AdminFinanceiroPage() {
                 size="sm"
                 type="button"
                 variant="outline"
-                className="border-red-200 text-red-700 hover:bg-red-50"
+                className="border-red-200 text-red-700 hover:bg-red-600 hover:text-white hover:border-red-600"
                 onClick={() => {
                   setNovaTransacao((p) => ({ ...p, tipo: "saida", descricao: "", valor: "", data: new Date().toISOString().slice(0, 10), recorrente: false, frequencia: "mensal" }))
                   setDialogOpen(true)

@@ -6,19 +6,20 @@ import {
   LayoutDashboard,
   Users,
   FileText,
-  Brain,
   ShoppingBag,
   CreditCard,
   DollarSign,
   Bell,
   HeadphonesIcon,
-  BookOpen,
   FileSearch,
-  Settings,
   LogOut,
   Menu,
   X,
   Globe,
+  Zap,
+  Building2,
+  Tag,
+  Activity,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState } from "react"
@@ -38,16 +39,17 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/usuarios", label: "Usuários", icon: Users },
   { href: "/algoritmos", label: "Algoritmos", icon: FileText },
-  { href: "/simulacoes", label: "Simulações", icon: Brain },
+  { href: "/modo-plantao", label: "Modo Plantão", icon: Zap },
+  { href: "/saude-tempo-real", label: "Saúde em Tempo Real", icon: Activity },
   { href: "/marketplace", label: "Marketplace", icon: ShoppingBag },
   { href: "/planos", label: "Planos", icon: CreditCard },
+  { href: "/instituicoes", label: "Instituições", icon: Building2 },
+  { href: "/cupons", label: "Cupons", icon: Tag },
   { href: "/financeiro", label: "Financeiro", icon: DollarSign },
   { href: "/notificacoes", label: "Notificações", icon: Bell },
   { href: "/suporte", label: "Suporte", icon: HeadphonesIcon },
-  { href: "/conteudo", label: "Conteúdo", icon: BookOpen },
   { href: "/marketing", label: "Site de Marketing", icon: Globe },
   { href: "/auditoria", label: "Auditoria", icon: FileSearch },
-  { href: "/configuracoes", label: "Configurações", icon: Settings },
 ]
 
 export function AdminSidebar() {
@@ -68,7 +70,7 @@ export function AdminSidebar() {
       <button
         type="button"
         className={cn(
-          "lg:hidden fixed top-4 left-4 z-50 p-2 bg-mn-green-900 text-mn-surface rounded-lg transition-opacity",
+          "lg:hidden fixed top-3 left-4 z-50 p-2 bg-mn-green-900 text-mn-surface rounded-lg transition-opacity",
           isMobileOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         )}
         onClick={() => setIsMobileOpen(true)}
@@ -87,6 +89,7 @@ export function AdminSidebar() {
 
       {/* Sidebar */}
       <aside
+        data-tour="sidebar"
         className={cn(
           "fixed top-0 left-0 z-40 h-screen w-64 bg-mn-green-900 transition-transform duration-300 lg:translate-x-0",
           isMobileOpen ? "translate-x-0" : "-translate-x-full"
@@ -112,10 +115,12 @@ export function AdminSidebar() {
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto overflow-x-hidden sidebar-nav-scroll">
             {navItems.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+              const tourId = "sidebar-" + item.href.slice(1).replace(/\//g, "-") || "dashboard"
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={tourId}
                   onClick={() => setIsMobileOpen(false)}
                   className={cn(
                     "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
@@ -135,6 +140,7 @@ export function AdminSidebar() {
           <div className="p-4 border-t border-mn-surface/10">
             <button
               type="button"
+              data-tour="sidebar-sair"
               onClick={() => setShowLogoutDialog(true)}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-mn-surface/70 hover:bg-mn-green-800 hover:text-mn-surface transition-all w-full"
             >

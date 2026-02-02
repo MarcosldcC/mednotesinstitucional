@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import {
   Search,
   Download,
@@ -21,6 +22,15 @@ import {
   Activity,
   Terminal,
   FileSearch,
+  ClipboardCheck,
+  Eye,
+  XCircle,
+  BookOpen,
+  Stethoscope,
+  Bell,
+  Globe,
+  Zap,
+  ShoppingBag,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,6 +43,17 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { exportToCSV } from "@/lib/export-utils"
 
 // Mock data para logs de auditoria
 const auditLogs = [
@@ -170,6 +191,171 @@ const requestStats = [
   { endpoint: "POST /api/embeddings", count: 520, avgLatency: 180 },
 ]
 
+// Mock: itens pendentes de curadoria
+const pendingCuration = [
+  {
+    id: "1",
+    type: "algorithm",
+    title: "Insuficiência Cardíaca Aguda",
+    category: "Cardiologia",
+    author: "Dr. Carlos Silva",
+    submittedAt: "2025-01-30T10:00:00",
+    status: "review",
+    moduleType: "algorithms", // Para filtro
+  },
+  {
+    id: "2",
+    type: "algorithm",
+    title: "Sepse e Choque Séptico",
+    category: "Emergência",
+    author: "Dra. Ana Santos",
+    submittedAt: "2025-01-29T15:30:00",
+    status: "review",
+    moduleType: "algorithms",
+  },
+  {
+    id: "3",
+    type: "algorithm",
+    title: "Dor Torácica - Avaliação Inicial",
+    category: "Cardiologia",
+    author: "Dr. Pedro Lima",
+    submittedAt: "2025-01-29T09:15:00",
+    status: "review",
+    moduleType: "algorithms",
+  },
+  {
+    id: "4",
+    type: "algorithm",
+    title: "Febre em Pediatria",
+    category: "Pediatria",
+    author: "Dra. Maria Costa",
+    submittedAt: "2025-01-28T14:00:00",
+    status: "review",
+    moduleType: "algorithms",
+  },
+  {
+    id: "5",
+    type: "modo_plantao",
+    title: "Dor Torácica Aguda - Decisão Rápida",
+    category: "Cardiologia",
+    author: "Dr. João Oliveira",
+    submittedAt: "2025-01-28T11:45:00",
+    status: "review",
+    moduleType: "modo_plantao",
+  },
+  {
+    id: "6",
+    type: "modo_plantao",
+    title: "Anafilaxia - Conduta Imediata",
+    category: "Emergência",
+    author: "Dra. Ana Santos",
+    submittedAt: "2025-01-27T16:00:00",
+    status: "review",
+    moduleType: "modo_plantao",
+  },
+  {
+    id: "7",
+    type: "product",
+    title: "Estetoscópio Littmann Classic III",
+    category: "Equipamentos",
+    author: "Admin Marketplace",
+    submittedAt: "2025-01-27T10:30:00",
+    status: "review",
+    moduleType: "marketplace",
+  },
+  {
+    id: "8",
+    type: "product",
+    title: "Curso de ECG Avançado",
+    category: "Cursos",
+    author: "Admin Marketplace",
+    submittedAt: "2025-01-26T14:00:00",
+    status: "review",
+    moduleType: "marketplace",
+  },
+  {
+    id: "9",
+    type: "notification",
+    title: "Novos recursos disponíveis",
+    category: "Anúncio",
+    author: "Admin",
+    submittedAt: "2025-01-30T09:00:00",
+    status: "review",
+    moduleType: "notificacoes",
+  },
+  {
+    id: "10",
+    type: "notification",
+    title: "Manutenção programada",
+    category: "Aviso",
+    author: "Admin",
+    submittedAt: "2025-01-29T16:30:00",
+    status: "review",
+    moduleType: "notificacoes",
+  },
+  {
+    id: "11",
+    type: "plan",
+    title: "Atualização Plano Premium",
+    category: "Planos",
+    author: "Admin Financeiro",
+    submittedAt: "2025-01-28T10:00:00",
+    status: "review",
+    moduleType: "planos",
+  },
+  {
+    id: "12",
+    type: "marketing",
+    title: "Nova página de funcionalidades",
+    category: "Site",
+    author: "Marketing",
+    submittedAt: "2025-01-27T14:30:00",
+    status: "review",
+    moduleType: "marketing",
+  },
+  {
+    id: "13",
+    type: "marketing",
+    title: "Atualização de preços na landing",
+    category: "Site",
+    author: "Marketing",
+    submittedAt: "2025-01-26T11:00:00",
+    status: "review",
+    moduleType: "marketing",
+  },
+]
+
+const typeIcons = {
+  algorithm: Stethoscope,
+  modo_plantao: Zap,
+  content: FileText,
+  product: ShoppingBag,
+  notification: Bell,
+  marketing: Globe,
+  plan: CreditCard,
+}
+
+const typeLabels = {
+  algorithm: "Algoritmo",
+  modo_plantao: "Modo Plantão",
+  content: "Conteúdo",
+  product: "Marketplace",
+  notification: "Notificação",
+  marketing: "Marketing",
+  plan: "Plano",
+}
+
+// Categorias para filtro na curadoria
+const curationCategories = [
+  { value: "all", label: "Todos", icon: ClipboardCheck },
+  { value: "algorithms", label: "Algoritmos", icon: Stethoscope },
+  { value: "modo_plantao", label: "Modo Plantão", icon: Zap },
+  { value: "marketplace", label: "Marketplace", icon: ShoppingBag },
+  { value: "planos", label: "Planos", icon: CreditCard },
+  { value: "notificacoes", label: "Notificações", icon: Bell },
+  { value: "marketing", label: "Marketing", icon: Globe },
+]
+
 // Mock: logs gerais do app
 const appLogs = [
   { id: "1", level: "info", message: "Servidor iniciado na porta 3000", timestamp: "2025-01-30T15:30:00", source: "server" },
@@ -180,13 +366,56 @@ const appLogs = [
   { id: "6", level: "debug", message: "Request GET /api/usuarios - 200 OK", timestamp: "2025-01-30T14:55:00", source: "api" },
 ]
 
+// Função para obter a URL de revisão baseada no tipo
+const getReviewUrl = (item: { id: string; type: string }) => {
+  switch (item.type) {
+    case "algorithm":
+      return `/algoritmos/${item.id}`
+    case "modo_plantao":
+      return `/modo-plantao/${item.id}`
+    case "product":
+      return `/marketplace?edit=${item.id}`
+    case "notification":
+      return `/notificacoes?edit=${item.id}`
+    case "marketing":
+      return `/marketing`
+    case "plan":
+      return `/planos?edit=${item.id}`
+    default:
+      return "#"
+  }
+}
+
+function filterByDateRange<T extends { timestamp?: string }>(items: T[], range: string): T[] {
+  if (range === "all") return items
+  const now = new Date()
+  const cutoff = new Date()
+  if (range === "today") cutoff.setHours(0, 0, 0, 0)
+  else if (range === "week") cutoff.setDate(cutoff.getDate() - 7)
+  else if (range === "month") cutoff.setMonth(cutoff.getMonth() - 1)
+  return items.filter((item) => {
+    const t = item.timestamp ? new Date(item.timestamp) : null
+    return t && t >= cutoff && t <= now
+  })
+}
+
 export default function AuditoriaPage() {
+  const [activeTab, setActiveTab] = useState("curadoria")
   const [searchQuery, setSearchQuery] = useState("")
   const [resourceFilter, setResourceFilter] = useState("all")
   const [typeFilter, setTypeFilter] = useState("all")
   const [dateRange, setDateRange] = useState("today")
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 10
+  
+  // Filtro de categoria na curadoria
+  const [curationFilter, setCurationFilter] = useState("all")
+  const [curationConfirm, setCurationConfirm] = useState<{ item: typeof pendingCuration[0]; action: "approve" | "reject" } | null>(null)
+  
+  const filteredCuration = pendingCuration.filter((item) => {
+    if (curationFilter === "all") return true
+    return item.moduleType === curationFilter
+  })
 
   const filteredLogs = auditLogs.filter((log) => {
     const matchesSearch =
@@ -215,21 +444,89 @@ export default function AuditoriaPage() {
   const totalTokensConsumed = tokenMovements.filter((t) => t.type === "consumo").reduce((s, t) => s + t.tokens, 0)
   const totalRequests = requestStats.reduce((s, r) => s + r.count, 0)
 
+  const handleConfirmCurationAction = () => {
+    if (!curationConfirm) return
+    if (curationConfirm.action === "approve") {
+      alert(`"${curationConfirm.item.title}" aprovado e publicado no app!`)
+    } else {
+      alert(`"${curationConfirm.item.title}" rejeitado. O autor será notificado.`)
+    }
+    setCurationConfirm(null)
+  }
+
+  const handleExport = () => {
+    const dateStr = new Date().toISOString().slice(0, 10)
+    if (activeTab === "curadoria") {
+      const data = filteredCuration.map((item) => ({
+        id: item.id,
+        tipo: item.type,
+        titulo: item.title,
+        categoria: item.category,
+        autor: item.author,
+        modulo: item.moduleType,
+        enviadoEm: item.submittedAt,
+      }))
+      exportToCSV(data, `auditoria-curadoria-${dateStr}.csv`)
+    } else if (activeTab === "auditoria") {
+      const logsToExport = filterByDateRange(filteredLogs, dateRange)
+      const data = logsToExport.map((log) => ({
+        id: log.id,
+        acao: log.action,
+        descricao: log.description,
+        usuario: log.user,
+        ip: log.ip,
+        tipo: log.type,
+        recurso: log.resource,
+        data: log.timestamp,
+      }))
+      exportToCSV(data, `auditoria-logs-${dateStr}.csv`)
+    } else if (activeTab === "tokens") {
+      const data1 = tokenMovements.map((t) => ({
+        data: t.date,
+        usuario: t.user,
+        tipo: t.type,
+        tokens: t.tokens,
+        endpoint: t.endpoint,
+      }))
+      const data2 = requestStats.map((r) => ({
+        endpoint: r.endpoint,
+        requisicoes: r.count,
+        latenciaMediaMs: r.avgLatency,
+      }))
+      exportToCSV(data1, `auditoria-tokens-${dateStr}.csv`)
+      exportToCSV(data2, `auditoria-endpoints-${dateStr}.csv`)
+    } else if (activeTab === "logs") {
+      const data = appLogs.map((log) => ({
+        id: log.id,
+        nivel: log.level,
+        mensagem: log.message,
+        data: log.timestamp,
+        origem: log.source,
+      }))
+      exportToCSV(data, `auditoria-app-logs-${dateStr}.csv`)
+    }
+  }
+
   return (
-    <Tabs defaultValue="auditoria" className="space-y-6">
+    <>
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-mn-text">Auditoria e Logs</h1>
-          <p className="text-mn-muted">Auditoria, tokens, requisições e logs do app</p>
+          <h1 className="text-2xl font-bold text-mn-text">Auditoria e Curadoria</h1>
+          <p className="text-mn-muted">Curadoria de conteúdo, auditoria, tokens e logs</p>
         </div>
-        <Button variant="outline" className="border-mn-border bg-transparent">
+        <Button variant="outline" className="border-mn-border bg-transparent" onClick={handleExport}>
           <Download className="w-4 h-4 mr-2" />
           Exportar
         </Button>
       </div>
 
       <TabsList className="bg-mn-surface border border-mn-border-light p-1 h-auto flex flex-wrap gap-1">
+        <TabsTrigger value="curadoria" className="data-[state=active]:bg-mn-green-900 data-[state=active]:text-mn-surface">
+          <ClipboardCheck className="w-4 h-4 mr-2" />
+          Curadoria
+        </TabsTrigger>
         <TabsTrigger value="auditoria" className="data-[state=active]:bg-mn-green-900 data-[state=active]:text-mn-surface">
           <FileSearch className="w-4 h-4 mr-2" />
           Auditoria
@@ -244,7 +541,148 @@ export default function AuditoriaPage() {
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="auditoria" className="space-y-6 mt-6">
+      {/* Curadoria Tab */}
+      <TabsContent value="curadoria" className="space-y-4 mt-1">
+        {/* Info Alert */}
+        <Card className="bg-yellow-50 border-yellow-200">
+          <CardContent className="px-4 py-2.5">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-yellow-600 mt-0.5" />
+              <div>
+                <p className="font-medium text-yellow-800">Atenção - Fluxo de Publicação</p>
+                <p className="text-sm text-yellow-700 mt-1">
+                  Todo conteúdo criado (algoritmos, casos clínicos, modo plantão, marketplace, planos, notificações e site de marketing) é salvo como <strong>Rascunho</strong> e precisa ser enviado para análise. 
+                  Somente após a aprovação de um curador o conteúdo será publicado.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Filter Buttons */}
+        <div className="flex flex-wrap gap-2">
+          {curationCategories.map((cat) => {
+            const Icon = cat.icon
+            const count = cat.value === "all" 
+              ? pendingCuration.length 
+              : pendingCuration.filter((c) => c.moduleType === cat.value).length
+            return (
+              <button
+                key={cat.value}
+                onClick={() => setCurationFilter(cat.value)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  curationFilter === cat.value
+                    ? "bg-mn-green-900 text-mn-surface"
+                    : "bg-mn-surface border border-mn-border-light text-mn-text hover:bg-mn-surface-alt"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {cat.label}
+                <span className={`px-1.5 py-0.5 rounded-full text-xs ${
+                  curationFilter === cat.value
+                    ? "bg-mn-surface/20 text-mn-surface"
+                    : "bg-mn-surface-alt text-mn-muted"
+                }`}>
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Pending Items List */}
+        <Card className="bg-mn-surface border-mn-border-light transition-all duration-200 hover:shadow-md">
+          <CardHeader className="px-4 sm:px-6">
+            <CardTitle className="text-lg break-words">
+              Itens Aguardando Aprovação ({filteredCuration.length})
+              {curationFilter !== "all" && (
+                <span className="text-sm font-normal text-mn-muted ml-2">
+                  - Filtrando por: {curationCategories.find(c => c.value === curationFilter)?.label}
+                </span>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 sm:px-6 min-w-0">
+            <div className="space-y-3 min-w-0">
+              {filteredCuration.map((item) => {
+                const TypeIcon = typeIcons[item.type as keyof typeof typeIcons]
+                const typeLabel = typeLabels[item.type as keyof typeof typeLabels]
+                const { date, time } = formatTimestamp(item.submittedAt)
+
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 rounded-lg border border-mn-border-light hover:bg-mn-surface-alt transition-colors"
+                  >
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                      <div className="p-2 rounded-lg bg-mn-green-900/10 shrink-0 flex items-center justify-center">
+                        <TypeIcon className="w-5 h-5 text-mn-green-900" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-medium text-mn-text break-words">{item.title}</h3>
+                          <span className="px-2 py-0.5 rounded-full text-xs bg-yellow-100 text-yellow-700 shrink-0">
+                            {typeLabel}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm text-mn-muted">
+                          <span>{item.category}</span>
+                          <span className="w-1 h-1 rounded-full bg-mn-muted shrink-0 hidden sm:inline-block" />
+                          <span>Enviado por: <strong className="text-mn-text">{item.author}</strong></span>
+                          <span className="w-1 h-1 rounded-full bg-mn-muted shrink-0 hidden sm:inline-block" />
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-3 h-3 shrink-0" />
+                            {date} às {time}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Link href={getReviewUrl(item)}>
+                        <Button variant="outline" size="sm">
+                          <Eye className="w-4 h-4 mr-2" />
+                          Revisar
+                        </Button>
+                      </Link>
+                      <Button 
+                        size="sm" 
+                        className="bg-mn-green-900 hover:bg-mn-green-800 text-mn-surface"
+                        onClick={() => setCurationConfirm({ item, action: "approve" })}
+                      >
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Aprovar
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        onClick={() => setCurationConfirm({ item, action: "reject" })}
+                      >
+                        <XCircle className="w-4 h-4 mr-2" />
+                        Rejeitar
+                      </Button>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {filteredCuration.length === 0 && (
+                <div className="text-center py-8">
+                  <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-2" />
+                  <p className="text-mn-text font-medium">Tudo em dia!</p>
+                  <p className="text-mn-muted">
+                    {curationFilter === "all" 
+                      ? "Não há itens aguardando aprovação." 
+                      : `Não há itens de "${curationCategories.find(c => c.value === curationFilter)?.label}" aguardando aprovação.`}
+                  </p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      <TabsContent value="auditoria" className="space-y-4 mt-2">
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="bg-mn-surface border-mn-border-light">
@@ -463,7 +901,7 @@ export default function AuditoriaPage() {
       </TabsContent>
 
       {/* Tokens e Requisições */}
-      <TabsContent value="tokens" className="space-y-6 mt-6">
+      <TabsContent value="tokens" className="space-y-4 mt-2">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Card className="bg-mn-surface border-mn-border-light">
             <CardContent className="p-4">
@@ -589,7 +1027,7 @@ export default function AuditoriaPage() {
       </TabsContent>
 
       {/* Logs do App */}
-      <TabsContent value="logs" className="space-y-6 mt-6">
+      <TabsContent value="logs" className="space-y-4 mt-2">
         <Card className="bg-mn-surface border-mn-border-light">
           <CardHeader>
             <CardTitle className="text-lg">Logs do aplicativo</CardTitle>
@@ -627,5 +1065,32 @@ export default function AuditoriaPage() {
         </Card>
       </TabsContent>
     </Tabs>
+
+    <AlertDialog open={!!curationConfirm} onOpenChange={(open) => !open && setCurationConfirm(null)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            {curationConfirm?.action === "approve" ? "Aprovar item" : "Rejeitar item"}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {curationConfirm?.action === "approve" ? (
+              <>Tem certeza que deseja aprovar <strong>&quot;{curationConfirm?.item.title}&quot;</strong>? O conteúdo será publicado no app.</>
+            ) : (
+              <>Tem certeza que deseja rejeitar <strong>&quot;{curationConfirm?.item.title}&quot;</strong>? O autor será notificado.</>
+            )}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={handleConfirmCurationAction}
+            className={curationConfirm?.action === "reject" ? "bg-red-600 hover:bg-red-700" : undefined}
+          >
+            {curationConfirm?.action === "approve" ? "Aprovar" : "Rejeitar"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   )
 }

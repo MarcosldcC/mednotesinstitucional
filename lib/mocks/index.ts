@@ -1,19 +1,19 @@
 // MedNotes Mock Data
 
 export const mockUsers = [
-  { id: '1', name: 'Paulo Silva', email: 'paulo@email.com', status: 'active', plan: 'premium', avatar: '/placeholder-user.jpg', createdAt: '2024-01-15', lastLogin: '2024-01-28' },
-  { id: '2', name: 'Ana Costa', email: 'ana@email.com', status: 'active', plan: 'free', avatar: '/placeholder-user.jpg', createdAt: '2024-01-10', lastLogin: '2024-01-27' },
-  { id: '3', name: 'Carlos Mendes', email: 'carlos@email.com', status: 'blocked', plan: 'institucional', avatar: '/placeholder-user.jpg', createdAt: '2023-12-20', lastLogin: '2024-01-20' },
-  { id: '4', name: 'Maria Santos', email: 'maria@email.com', status: 'active', plan: 'premium', avatar: '/placeholder-user.jpg', createdAt: '2024-01-05', lastLogin: '2024-01-28' },
-  { id: '5', name: 'João Oliveira', email: 'joao@email.com', status: 'active', plan: 'free', avatar: '/placeholder-user.jpg', createdAt: '2024-01-20', lastLogin: '2024-01-26' },
+  { id: '1', name: 'Paulo Silva', email: 'paulo@email.com', status: 'active', plan: 'premium', institutionId: undefined, avatar: '/placeholder-user.jpg', createdAt: '2024-01-15', lastLogin: '2024-01-28' },
+  { id: '2', name: 'Ana Costa', email: 'ana@email.com', status: 'active', plan: 'free', institutionId: undefined, avatar: '/placeholder-user.jpg', createdAt: '2024-01-10', lastLogin: '2024-01-27' },
+  { id: '3', name: 'Carlos Mendes', email: 'carlos@email.com', status: 'blocked', plan: 'institucional', institutionId: '1', avatar: '/placeholder-user.jpg', createdAt: '2023-12-20', lastLogin: '2024-01-20' },
+  { id: '4', name: 'Maria Santos', email: 'maria@email.com', status: 'active', plan: 'premium', institutionId: undefined, avatar: '/placeholder-user.jpg', createdAt: '2024-01-05', lastLogin: '2024-01-28' },
+  { id: '5', name: 'João Oliveira', email: 'joao@email.com', status: 'active', plan: 'free', institutionId: '2', avatar: '/placeholder-user.jpg', createdAt: '2024-01-20', lastLogin: '2024-01-26' },
 ]
 
 export const mockAlgorithms = [
-  { id: '1', title: 'Insuficiência Cardíaca Aguda', subtitle: 'Manejo inicial no PS', category: 'Cardiologia', status: 'published', updatedAt: '2024-01-25' },
-  { id: '2', title: 'Sepse e Choque Séptico', subtitle: 'Protocolo de atendimento', category: 'Emergência', status: 'published', updatedAt: '2024-01-24' },
-  { id: '3', title: 'Cetoacidose Diabética', subtitle: 'Diagnóstico e tratamento', category: 'Endocrinologia', status: 'draft', updatedAt: '2024-01-23' },
-  { id: '4', title: 'AVC Isquêmico', subtitle: 'Abordagem na emergência', category: 'Neurologia', status: 'published', updatedAt: '2024-01-22' },
-  { id: '5', title: 'Pneumonia Adquirida', subtitle: 'Critérios de internação', category: 'Pneumologia', status: 'review', updatedAt: '2024-01-21' },
+  { id: '1', title: 'Insuficiência Cardíaca Aguda', category: 'Cardiologia', status: 'review', updatedAt: '2024-01-25' },
+  { id: '2', title: 'Sepse e Choque Séptico', category: 'Emergência', status: 'review', updatedAt: '2024-01-24' },
+  { id: '3', title: 'Cetoacidose Diabética', category: 'Endocrinologia', status: 'draft', updatedAt: '2024-01-23' },
+  { id: '4', title: 'AVC Isquêmico', category: 'Neurologia', status: 'review', updatedAt: '2024-01-22' },
+  { id: '5', title: 'Pneumonia Adquirida', category: 'Pneumologia', status: 'draft', updatedAt: '2024-01-21' },
 ]
 
 export const mockFlashcards = [
@@ -48,6 +48,32 @@ export const mockCategories = [
   { id: '2', name: 'Cursos' },
   { id: '3', name: 'Livros' },
   { id: '4', name: 'Software' },
+]
+
+export const REGIONS = ['Nacional', 'Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'] as const
+
+export const mockSaudeNews = [
+  { id: '1', title: 'Surto de dengue atinge recorde no país', description: 'Casos triplicam em relação ao ano passado. Ministério da Saúde reforça campanha de prevenção.', sourceName: 'Ministério da Saúde', sourceLink: 'https://www.gov.br/saude', region: 'Nacional', active: true },
+  { id: '2', title: 'Vacinação contra gripe inicia no Sul', description: 'Postos de saúde da região Sul abrem para aplicação da dose anual.', sourceName: 'SES Paraná', sourceLink: 'https://www.saude.pr.gov.br', region: 'Sul', active: true },
+  { id: '3', title: 'Sarampo: alerta no Nordeste', description: 'Surto em crescimento exige verificação de caderneta de vacinação.', sourceName: 'Fiocruz', sourceLink: 'https://www.fiocruz.br', region: 'Nordeste', active: false },
+]
+
+export const mockSurtos = [
+  { id: '1', dangerType: 'Alto', outbreakName: 'Dengue', location: 'São Paulo - SP', growth: '+45%', region: 'Sudeste', active: true },
+  { id: '2', dangerType: 'Médio', outbreakName: 'Gripe H3N2', location: 'Curitiba - PR', growth: '+12%', region: 'Sul', active: true },
+  { id: '3', dangerType: 'Crítico', outbreakName: 'Sarampo', location: 'Recife - PE', growth: '+78%', region: 'Nordeste', active: false },
+]
+
+export const mockCoupons = [
+  { id: '1', code: 'PROMO20', type: 'percent' as const, value: 20, validFrom: '2025-01-01', validUntil: '2025-02-28', maxUses: 100, usedCount: 45, applicableTo: 'planos' as const, active: true },
+  { id: '2', code: 'PRIMEIRACOMPRA', type: 'fixed' as const, value: 29.9, validFrom: '2025-01-15', validUntil: '2025-12-31', maxUses: 500, usedCount: 500, applicableTo: 'both' as const, active: true },
+  { id: '3', code: 'MARKET10', type: 'percent' as const, value: 10, validFrom: '2025-01-01', validUntil: '2025-01-15', maxUses: 50, usedCount: 12, applicableTo: 'marketplace' as const, active: false },
+]
+
+export const mockInstitutions = [
+  { id: '1', name: 'Hospital São Lucas', cnpj: '12.345.678/0001-90', contact: 'contato@hslucas.com.br', plan: 'institucional' as const, active: true, userCount: 45 },
+  { id: '2', name: 'Faculdade de Medicina UFMG', cnpj: '', contact: 'medicina@ufmg.br', plan: 'institucional' as const, active: true, userCount: 120 },
+  { id: '3', name: 'Clínica Cardiológica Central', cnpj: '98.765.432/0001-10', contact: '', plan: 'institucional' as const, active: false, userCount: 8 },
 ]
 
 export const mockPlans = [
@@ -94,9 +120,9 @@ export const mockConversations = [
 ]
 
 export const mockFaqs = [
-  { id: '1', question: 'Como faço para cancelar minha assinatura?', answer: 'Você pode cancelar a assinatura a qualquer momento nas configurações do app, na seção "Minha Assinatura".', order: 1 },
-  { id: '2', question: 'O conteúdo é atualizado com frequência?', answer: 'Sim! Nossa equipe médica atualiza os algoritmos e protocolos constantemente, seguindo as diretrizes mais recentes.', order: 2 },
-  { id: '3', question: 'Posso usar offline?', answer: 'Sim, você pode baixar os algoritmos para acesso offline no plano Premium.', order: 3 },
+  { id: '1', question: 'Como faço para cancelar minha assinatura?', answer: 'Você pode cancelar a assinatura a qualquer momento nas configurações do app, na seção "Minha Assinatura".', category: 'Assinatura', order: 1 },
+  { id: '2', question: 'O conteúdo é atualizado com frequência?', answer: 'Sim! Nossa equipe médica atualiza os algoritmos e protocolos constantemente, seguindo as diretrizes mais recentes.', category: 'Conteúdo', order: 2 },
+  { id: '3', question: 'Posso usar offline?', answer: 'Sim, você pode baixar os algoritmos para acesso offline no plano Premium.', category: 'Conteúdo', order: 3 },
 ]
 
 export const mockTerms = `
@@ -182,6 +208,32 @@ export const mockDashboardMetrics = {
   openConversations: 23,
   conversationsChange: 15.0,
 }
+
+/** Usuários por plano para gráfico (Dashboard) */
+export const mockUsersByPlan = [
+  { plan: "Free", count: 2, fill: "var(--mn-muted)" },
+  { plan: "Premium", count: 2, fill: "var(--mn-green-900)" },
+  { plan: "Institucional", count: 1, fill: "#2563eb" },
+]
+
+/** Atividade semanal para gráfico (Dashboard) */
+export const mockWeeklyActivity = [
+  { day: "Seg", simulações: 820, notificações: 45 },
+  { day: "Ter", simulações: 950, notificações: 52 },
+  { day: "Qua", simulações: 780, notificações: 38 },
+  { day: "Qui", simulações: 1100, notificações: 61 },
+  { day: "Sex", simulações: 920, notificações: 48 },
+  { day: "Sáb", simulações: 650, notificações: 28 },
+  { day: "Dom", simulações: 420, notificações: 22 },
+]
+
+/** Evolução financeira mensal para gráfico (Financeiro) */
+export const mockFinancialEvolution = [
+  { month: "Out", lucro: 98, receita: 165, despesas: 67 },
+  { month: "Nov", lucro: 105, receita: 172, despesas: 67 },
+  { month: "Dez", lucro: 112, receita: 178, despesas: 66 },
+  { month: "Jan", lucro: 124.5, receita: 189.2, despesas: 64.7 },
+]
 
 export const mockPillars = [
   {

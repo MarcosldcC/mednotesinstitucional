@@ -12,6 +12,9 @@ import {
   Play,
   ChevronRight,
   X,
+  Send,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { mockSimulations, mockSimulationSteps } from "@/lib/mocks"
+import { useStudyCategories } from "@/lib/categories"
 
 const stepTypes = [
   { value: "INFO", label: "Informação" },
@@ -42,11 +46,13 @@ const stepTypes = [
 
 export default function SimulacaoDetailPage() {
   const params = useParams()
-  const isNew = params.id === "novo"
+  const { categories } = useStudyCategories()
+  const id = Array.isArray(params.id) ? params.id[0] : params.id
+  const isNew = id === "novo"
 
   const simulation = isNew
-    ? { id: "", title: "", description: "", difficulty: "intermediate", category: "Cardiologia", stepsCount: 0 }
-    : mockSimulations.find((s) => s.id === params.id) || mockSimulations[0]
+    ? { id: "", title: "", description: "", difficulty: "intermediate" as const, category: categories[0] ?? "Cardiologia", stepsCount: 0 }
+    : mockSimulations.find((s) => s.id === id) || mockSimulations[0]
 
   const [form, setForm] = useState({
     title: simulation.title,
@@ -56,17 +62,27 @@ export default function SimulacaoDetailPage() {
   })
 
   const [steps, setSteps] = useState(
-    mockSimulationSteps.filter((s) => s.simulationId === params.id)
+    mockSimulationSteps.filter((s) => s.simulationId === id)
   )
 
   const [previewOpen, setPreviewOpen] = useState(false)
   const [currentPreviewStep, setCurrentPreviewStep] = useState(0)
   const [selectedOption, setSelectedOption] = useState<number | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+
+  const handleSubmitForReview = async () => {
+    setIsSubmitting(true)
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    setIsSubmitting(false)
+    setSubmitted(true)
+    setTimeout(() => setSubmitted(false), 3000)
+  }
 
   const addStep = () => {
     const newStep = {
       id: Date.now().toString(),
-      simulationId: params.id as string,
+      simulationId: id as string,
       type: "INFO",
       title: "Novo Passo",
       content: "",
@@ -129,10 +145,29 @@ export default function SimulacaoDetailPage() {
           </Button>
           <Button variant="outline" onClick={handleSave}>
             <Save className="w-4 h-4 mr-2" />
-            Salvar
+            Salvar Rascunho
           </Button>
-          <Button className="bg-mn-green-900 hover:bg-mn-green-800 text-mn-surface">
-            Publicar
+          <Button 
+            className="bg-mn-green-900 hover:bg-mn-green-800 text-mn-surface min-w-[180px]"
+            onClick={handleSubmitForReview}
+            disabled={isSubmitting || submitted}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Enviando...
+              </>
+            ) : submitted ? (
+              <>
+                <CheckCircle2 className="w-4 h-4 mr-2" />
+                Enviado!
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4 mr-2" />
+                Enviar para Análise
+              </>
+            )}
           </Button>
         </div>
       </div>
@@ -178,11 +213,11 @@ export default function SimulacaoDetailPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Cardiologia">Cardiologia</SelectItem>
-                  <SelectItem value="Pediatria">Pediatria</SelectItem>
-                  <SelectItem value="Obstetrícia">Obstetrícia</SelectItem>
-                  <SelectItem value="Geriatria">Geriatria</SelectItem>
-                  <SelectItem value="Emergência">Emergência</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

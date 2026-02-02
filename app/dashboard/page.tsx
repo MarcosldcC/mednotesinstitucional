@@ -2,7 +2,17 @@
 
 import { Users, Brain, Bell, MessageSquare, TrendingUp, TrendingDown } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { mockDashboardMetrics, mockAuditLogs } from "@/lib/mocks"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { mockDashboardMetrics, mockAuditLogs, mockUsersByPlan, mockWeeklyActivity } from "@/lib/mocks"
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  LineChart,
+  Line,
+} from "recharts"
 
 const metrics = [
   {
@@ -33,7 +43,7 @@ const metrics = [
 
 export default function AdminDashboardPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
       <div>
         <h1 className="text-2xl font-bold text-mn-text">Dashboard</h1>
         <p className="text-mn-muted">Visão geral do MedNotes</p>
@@ -42,7 +52,7 @@ export default function AdminDashboardPage() {
       {/* Metrics Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.map((metric, index) => (
-          <Card key={index} className="bg-mn-surface border-mn-border">
+          <Card key={index} className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-mn-muted">
                 {metric.title}
@@ -70,45 +80,70 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      {/* Charts Placeholder */}
+      {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <Card className="bg-mn-surface border-mn-border">
+        <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
           <CardHeader>
             <CardTitle className="text-lg">Usuários por Plano</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center bg-mn-surface-alt rounded-lg">
-              <div className="text-center">
-                <div className="w-16 h-16 rounded-full bg-mn-green-900/10 flex items-center justify-center mx-auto mb-4">
-                  <Users className="w-8 h-8 text-mn-green-900" />
-                </div>
-                <p className="text-mn-muted text-sm">Gráfico de usuários por plano</p>
-                <p className="text-mn-muted text-xs mt-1">(Implementar com dados reais)</p>
-              </div>
-            </div>
+            <ChartContainer
+              config={{
+                count: { label: "Usuários" },
+                plan: { label: "Plano" },
+              }}
+              className="h-64 w-full"
+            >
+              <BarChart data={mockUsersByPlan} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-mn-border-light" />
+                <XAxis dataKey="plan" tick={{ fill: "var(--mn-muted)", fontSize: 12 }} />
+                <YAxis tick={{ fill: "var(--mn-muted)", fontSize: 12 }} allowDecimals={false} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="count" fill="var(--mn-green-900)" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ChartContainer>
           </CardContent>
         </Card>
 
-        <Card className="bg-mn-surface border-mn-border">
+        <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md hover:-translate-y-0.5">
           <CardHeader>
             <CardTitle className="text-lg">Atividade Semanal</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center bg-mn-surface-alt rounded-lg">
-              <div className="text-center">
-                <div className="w-16 h-16 rounded-full bg-mn-green-900/10 flex items-center justify-center mx-auto mb-4">
-                  <TrendingUp className="w-8 h-8 text-mn-green-900" />
-                </div>
-                <p className="text-mn-muted text-sm">Gráfico de atividade semanal</p>
-                <p className="text-mn-muted text-xs mt-1">(Implementar com dados reais)</p>
-              </div>
-            </div>
+            <ChartContainer
+              config={{
+                simulações: { label: "Simulações", color: "var(--mn-green-900)" },
+                notificações: { label: "Notificações", color: "var(--mn-muted)" },
+              }}
+              className="h-64 w-full"
+            >
+              <LineChart data={mockWeeklyActivity} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-mn-border-light" />
+                <XAxis dataKey="day" tick={{ fill: "var(--mn-muted)", fontSize: 12 }} />
+                <YAxis tick={{ fill: "var(--mn-muted)", fontSize: 12 }} />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Line
+                  type="monotone"
+                  dataKey="simulações"
+                  stroke="var(--mn-green-900)"
+                  strokeWidth={2}
+                  dot={{ fill: "var(--mn-green-900)" }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="notificações"
+                  stroke="var(--mn-muted)"
+                  strokeWidth={2}
+                  dot={{ fill: "var(--mn-muted)" }}
+                />
+              </LineChart>
+            </ChartContainer>
           </CardContent>
         </Card>
       </div>
 
       {/* Audit Log */}
-      <Card className="bg-mn-surface border-mn-border">
+      <Card className="bg-mn-surface border-mn-border transition-all duration-200 hover:shadow-md">
         <CardHeader>
           <CardTitle className="text-lg">Últimas Alterações</CardTitle>
         </CardHeader>
@@ -117,7 +152,7 @@ export default function AdminDashboardPage() {
             {mockAuditLogs.slice(0, 5).map((log) => (
               <div
                 key={log.id}
-                className="flex items-start justify-between py-3 border-b border-mn-border-light last:border-0"
+                className="flex items-start justify-between py-3 border-b border-mn-border-light last:border-0 transition-colors duration-150 hover:bg-mn-surface-alt/50 rounded-lg px-2 -mx-2"
               >
                 <div>
                   <p className="font-medium text-mn-text">{log.action}</p>

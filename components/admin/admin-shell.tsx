@@ -4,7 +4,9 @@ import React, { useEffect } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin/sidebar"
 import { AdminTopbar } from "@/components/admin/topbar"
+import { TutorialOverlay } from "@/components/tutorial/tutorial-overlay"
 import { AuthProvider, useAuth } from "@/lib/auth-context"
+import { TutorialProvider } from "@/lib/tutorial-context"
 
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -44,13 +46,18 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-mn-surface-alt">
-      <AdminSidebar />
-      <div className="lg:ml-64">
-        <AdminTopbar />
-        <main className="p-4 lg:p-6">{children}</main>
+    <TutorialProvider>
+      <div className="min-h-screen bg-mn-surface-alt">
+        <AdminSidebar />
+        <div className="lg:ml-64">
+          <AdminTopbar />
+          <main className="p-4 lg:p-6" data-tour="main-content">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+      <TutorialOverlay />
+    </TutorialProvider>
   )
 }
 

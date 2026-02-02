@@ -76,7 +76,6 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@mednotes.app"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="bg-mn-surface-alt border-mn-border-light"
@@ -92,7 +91,6 @@ export default function LoginPage() {
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className="bg-mn-surface-alt border-mn-border-light pr-10"
@@ -109,7 +107,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center text-sm">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -117,9 +115,6 @@ export default function LoginPage() {
                 />
                 <span className="text-mn-muted">Lembrar de mim</span>
               </label>
-              <button type="button" className="text-mn-green-800 hover:underline">
-                Esqueci a senha
-              </button>
             </div>
 
             <Button
