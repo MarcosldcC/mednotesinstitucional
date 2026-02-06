@@ -6,7 +6,9 @@ interface User {
   id: string
   name: string
   email: string
-  role: "admin" | "editor" | "viewer"
+  role: "coordinator" | "viewer"
+  institutionId: string
+  institutionName: string
   avatar?: string
 }
 
@@ -45,12 +47,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await new Promise((resolve) => setTimeout(resolve, 1000))
 
     // TODO: Implementar autenticação real com backend
-    // Por enquanto, aceita qualquer login e cria um usuário mock
+    // Por enquanto, aceita qualquer login e cria um usuário mock institucional
     const mockUser: User = {
       id: "1",
-      name: "Administrador",
+      name: "Coordenador Acadêmico",
       email: email,
-      role: "admin",
+      role: "coordinator",
+      institutionId: "1",
+      institutionName: "Faculdade de Medicina UFMG",
       avatar: undefined,
     }
 

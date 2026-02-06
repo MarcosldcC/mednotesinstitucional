@@ -60,7 +60,7 @@ export default function LoginPage() {
         {/* Login Card */}
         <div className="bg-mn-surface rounded-2xl p-8 shadow-xl">
           <h2 className="text-xl font-semibold text-mn-text mb-6 text-center">
-            Entrar na sua conta
+            Acesso à Visão Institucional
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">

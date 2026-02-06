@@ -7,8 +7,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'MedNotes Admin',
-  description: 'Painel administrativo MedNotes.',
+  title: 'MedNotes - Visão Institucional',
+  description: 'Portal institucional para coordenação acadêmica de faculdades de medicina',
   icons: {
     icon: [
       {
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
 }
 
-import { AdminShell } from "@/components/admin/admin-shell"
+import { InstitutionalShell } from "@/components/institutional/institutional-shell"
 
 export default function RootLayout({
   children,
@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className={`font-sans antialiased`}>
-        <AdminShell>{children}</AdminShell>
+        <InstitutionalShell>{children}</InstitutionalShell>
         <Analytics />
       </body>
     </html>

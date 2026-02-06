@@ -112,6 +112,25 @@
   body {
     @apply bg-background text-foreground;
   }
+  
+  /* Institutional spacing improvements */
+  .space-y-6 > * + * {
+    margin-top: 2rem;
+  }
+  
+  .space-y-8 > * + * {
+    margin-top: 2.5rem;
+  }
+  
+  /* Larger card padding for institutional view */
+  .card-institutional {
+    @apply p-8;
+  }
+  
+  /* More readable text sizes */
+  p {
+    @apply leading-relaxed;
+  }
 }
 
 /* Hero Circle Animations */
